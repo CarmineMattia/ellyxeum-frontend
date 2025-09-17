@@ -1,8 +1,10 @@
-# Elysia Frontend
+# ellyXeum Frontend
 
-![Elysia](./public/logo.svg)
+![ellyXeum](./public/logo.svg)
 
-Elysia is a modern AI-powered platform built as a single-page application (SPA) that provides an intuitive interface for AI interactions, data exploration, and configuration management. This frontend application serves as the user interface for the broader Elysia ecosystem.
+ellyXeum is a modern AI-powered platform built as a single-page application (SPA) that provides an intuitive interface for AI interactions, data exploration, and configuration management. This frontend application serves as the user interface for the broader ellyXeum ecosystem.
+
+**English** | [Italiano](#italiano)
 
 ## 🏗️ Built With
 
@@ -228,4 +230,90 @@ If the build fails, please fix all issues before submitting your contribution.
 - Join our Weaviate community discussions
 - Check out the existing issues for contribution opportunities
 
-We appreciate every contribution, no matter how small. Thank you for helping make Elysia better! 🎉
+We appreciate every contribution, no matter how small. Thank you for helping make ellyXeum better! 🎉
+
+---
+
+## Italiano
+
+# Frontend ellyXeum
+
+![ellyXeum](./public/logo.svg)
+
+ellyXeum è una piattaforma AI moderna costruita come applicazione a pagina singola (SPA) che fornisce un'interfaccia intuitiva per le interazioni AI, l'esplorazione dei dati e la gestione della configurazione. Questa applicazione frontend serve come interfaccia utente per l'ecosistema ellyXeum più ampio.
+
+## 🏗️ Costruito Con
+
+**Framework e Tecnologie Core:**
+
+- **Next.js 14** - Framework React con App Router
+- **React 18** - Libreria JavaScript per costruire interfacce utente
+- **TypeScript** - Sviluppo JavaScript type-safe
+- **Tailwind CSS** - Framework CSS utility-first
+
+**Librerie UI e Componenti:**
+
+- **Radix UI** - Primitivi UI accessibili e non stilizzati
+- **Shadcn** - Libreria di componenti bella e consistente
+- **Framer Motion** - Libreria di animazioni production-ready
+- **React Markdown** - Componente Markdown per React
+- **React Syntax Highlighter** - Componente per evidenziare la sintassi
+
+## 📋 Requisiti
+
+- **Node.js** (versione 18 o superiore)
+- **npm** (viene con Node.js)
+- Browser web moderno con supporto ES2017+
+
+## 🚀 Iniziare
+
+1. **Clona il repository**
+   ```bash
+   git clone https://github.com/weaviate/elysia-frontend.git
+   cd ellyxeum-frontend
+   ```
+
+2. **Installa le dipendenze**
+   ```bash
+   npm install
+   ```
+
+3. **Avvia il server di sviluppo**
+   ```bash
+   npm run dev
+   ```
+
+4. **Apri il browser**
+   - Vai su `http://localhost:3000`
+   - L'applicazione dovrebbe caricarsi automaticamente
+
+## 🛠️ Script Disponibili
+
+- `npm run dev` - Avvia il server di sviluppo
+- `npm run build` - Costruisce l'applicazione per la produzione
+- `npm run start` - Avvia il server di produzione
+- `npm run lint` - Esegue il linting del codice
+- `npm run test` - Esegue i test
+
+## 🎨 Caratteristiche
+
+- **Interfaccia Moderna**: Design pulito e intuitivo
+- **Responsive**: Ottimizzato per tutti i dispositivi
+- **Accessibilità**: Conforme alle linee guida WCAG
+- **Performance**: Ottimizzato per velocità e efficienza
+- **Internazionalizzazione**: Supporto multilingua (Inglese/Italiano)
+
+## 📱 Supporto Browser
+
+- Chrome (ultime 2 versioni)
+- Firefox (ultime 2 versioni)
+- Safari (ultime 2 versioni)
+- Edge (ultime 2 versioni)
+
+## 🤝 Contribuire
+
+Contributi sono benvenuti! Per favore leggi le nostre [linee guida per i contributori](CONTRIBUTING.md).
+
+## 📄 Licenza
+
+BSD 3-Clause License. Vedi [LICENSE](LICENSE) per i dettagli.

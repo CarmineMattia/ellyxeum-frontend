@@ -18,6 +18,7 @@ import { GoogleAnalytics } from "@next/third-parties/google";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { RouterProvider } from "./components/contexts/RouterContext";
 import { ProcessingProvider } from "./components/contexts/ProcessingContext";
+import ConnectivityChecker from "./components/ConnectivityChecker";
 
 const space_grotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -34,7 +35,7 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: "Elysia",
+  title: "ellyXeum",
   description: "Your AI Platform",
 };
 
@@ -59,6 +60,7 @@ export default function RootLayout({
                       <EvaluationProvider>
                         <ProcessingProvider>
                           <SidebarProvider>
+                            <ConnectivityChecker />
                             <SidebarComponent />
                             <main className="flex flex-1 min-w-0 flex-col md:flex-row w-full gap-2 md:gap-6 items-start justify-start p-2 md:p-6 overflow-hidden">
                               {/* <img

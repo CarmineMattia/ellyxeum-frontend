@@ -271,7 +271,7 @@ export default function ModelsSection({
             <p className="font-bold text-alt_color_b">Recommendation</p>
           </div>
           <p>
-            Elysia is optimized for Gemini models. We recommend using Gemini
+            ellyXeum is optimized for Gemini models. We recommend using Gemini
             models over OpenAI models for the best performance if possible.
           </p>
         </div>

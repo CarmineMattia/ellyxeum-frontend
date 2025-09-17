@@ -40,18 +40,25 @@ const CollectionSelection: React.FC = () => {
       conversations.find((c) => c.id === currentConversation)
         ?.enabled_collections || {};
 
-    // Filter out collections that are not processed
-    const processedCollectionNames = new Set(
-      collections.filter((col) => col.processed).map((col) => col.name)
+    // Allow all non-system collections (even if not preprocessed yet)
+    const allowedCollectionNames = new Set(
+      collections
+        .filter(
+          (col) =>
+            !col.name.startsWith("EllyXeum_CONFIG__") &&
+            !col.name.startsWith("EllyXeum_TREES__") &&
+            !col.name.startsWith("EllyXeum_METADATA__")
+        )
+        .map((col) => col.name)
     );
 
-    const processedSelections = Object.fromEntries(
+    const allowedSelections = Object.fromEntries(
       Object.entries(enabled_collections).filter(([name]) =>
-        processedCollectionNames.has(name)
+        allowedCollectionNames.has(name)
       )
     );
 
-    setSelections(processedSelections);
+    setSelections(allowedSelections);
   }, [conversations, currentConversation, collections]);
 
   useEffect(() => {
@@ -97,7 +104,13 @@ const CollectionSelection: React.FC = () => {
             </Button>
           </DropdownMenuItem>
         </DropdownMenuGroup>
-        {Object.entries(selections).map(([key, value]) => (
+        {Object.entries(selections)
+          .filter(
+            ([key]) =>
+              !key.startsWith("EllyXeum_CONFIG__") &&
+              !key.startsWith("EllyXeum_TREES__")
+          )
+          .map(([key, value]) => (
           <DropdownMenuCheckboxItem
             checked={value}
             onCheckedChange={() =>
@@ -106,7 +119,10 @@ const CollectionSelection: React.FC = () => {
             className="flex items-center justify-start gap-4"
             key={key}
             onSelect={(event) => {
-              event.preventDefault();
+              // Some environments may call onSelect without an event
+              if (event && typeof event.preventDefault === "function") {
+                event.preventDefault();
+              }
             }}
           >
             <p

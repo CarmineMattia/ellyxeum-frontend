@@ -98,7 +98,7 @@ export const RouterProvider = ({ children }: { children: React.ReactNode }) => {
       "settings",
       "eval",
       "feedback",
-      "elysia",
+      "ellyxeum",
       "display",
     ];
     const validatedPage = validPages.includes(pageParam) ? pageParam : "chat";

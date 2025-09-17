@@ -1,12 +1,52 @@
 <svg width="445" height="445" viewBox="0 0 445 445" fill="none" xmlns="http://www.w3.org/2000/svg">
-<mask id="mask0_1240_20" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="445" height="445">
-<circle cx="222.5" cy="222.5" r="222.5" fill="#D9D9D9"/>
-</mask>
-<g mask="url(#mask0_1240_20)">
-<path d="M-99 222H417" stroke="#FCFEFF" stroke-width="50" stroke-linecap="round"/>
-<path d="M-142 134H285" stroke="#FCFEFF" stroke-width="50" stroke-linecap="round"/>
-<path d="M-142 307H285" stroke="#FCFEFF" stroke-width="50" stroke-linecap="round"/>
-<path d="M-66 383C-66 383 165.452 441.434 282.5 402.5C347.87 380.756 383.5 328 383.5 328" stroke="#FCFEFF" stroke-width="65" stroke-linecap="round"/>
-<path d="M-66 61.8784C-66 61.8784 165.452 3.44425 282.5 42.3784C347.87 64.1227 383.5 116.878 383.5 116.878" stroke="#FCFEFF" stroke-width="65" stroke-linecap="round"/>
-</g>
+  <defs>
+    <linearGradient id="ellyxGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#6366f1;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#8b5cf6;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#ec4899;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="ellyxGradientLight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#a5b4fc;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#c4b5fd;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#f472b6;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background circle with gradient -->
+  <circle cx="222.5" cy="222.5" r="222.5" fill="url(#ellyxGradient)"/>
+  
+  <!-- AI Brain/Neural Network inspired design -->
+  <!-- Central node -->
+  <circle cx="222.5" cy="222.5" r="25" fill="#FCFEFF" opacity="0.9"/>
+  
+  <!-- Neural network connections -->
+  <path d="M222.5 197.5L222.5 120" stroke="#FCFEFF" stroke-width="8" stroke-linecap="round" opacity="0.8"/>
+  <path d="M222.5 247.5L222.5 325" stroke="#FCFEFF" stroke-width="8" stroke-linecap="round" opacity="0.8"/>
+  <path d="M197.5 222.5L120 222.5" stroke="#FCFEFF" stroke-width="8" stroke-linecap="round" opacity="0.8"/>
+  <path d="M247.5 222.5L325 222.5" stroke="#FCFEFF" stroke-width="8" stroke-linecap="round" opacity="0.8"/>
+  
+  <!-- Diagonal connections -->
+  <path d="M197.5 197.5L120 120" stroke="#FCFEFF" stroke-width="6" stroke-linecap="round" opacity="0.6"/>
+  <path d="M247.5 197.5L325 120" stroke="#FCFEFF" stroke-width="6" stroke-linecap="round" opacity="0.6"/>
+  <path d="M197.5 247.5L120 325" stroke="#FCFEFF" stroke-width="6" stroke-linecap="round" opacity="0.6"/>
+  <path d="M247.5 247.5L325 325" stroke="#FCFEFF" stroke-width="6" stroke-linecap="round" opacity="0.6"/>
+  
+  <!-- Outer nodes -->
+  <circle cx="222.5" cy="120" r="15" fill="#FCFEFF" opacity="0.7"/>
+  <circle cx="222.5" cy="325" r="15" fill="#FCFEFF" opacity="0.7"/>
+  <circle cx="120" cy="222.5" r="15" fill="#FCFEFF" opacity="0.7"/>
+  <circle cx="325" cy="222.5" r="15" fill="#FCFEFF" opacity="0.7"/>
+  
+  <!-- Corner nodes -->
+  <circle cx="120" cy="120" r="12" fill="#FCFEFF" opacity="0.5"/>
+  <circle cx="325" cy="120" r="12" fill="#FCFEFF" opacity="0.5"/>
+  <circle cx="120" cy="325" r="12" fill="#FCFEFF" opacity="0.5"/>
+  <circle cx="325" cy="325" r="12" fill="#FCFEFF" opacity="0.5"/>
+  
+  <!-- Central "X" representing ellyXeum -->
+  <path d="M210 210L235 235" stroke="#6366f1" stroke-width="6" stroke-linecap="round"/>
+  <path d="M235 210L210 235" stroke="#6366f1" stroke-width="6" stroke-linecap="round"/>
+  
+  <!-- Subtle glow effect -->
+  <circle cx="222.5" cy="222.5" r="35" fill="none" stroke="#FCFEFF" stroke-width="2" opacity="0.3"/>
 </svg>

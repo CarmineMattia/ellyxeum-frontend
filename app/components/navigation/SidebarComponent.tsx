@@ -92,7 +92,7 @@ const SidebarComponent: React.FC = () => {
       },
       {
         title: "Settings",
-        mode: ["settings", "elysia"],
+        mode: ["settings", "ellyxeum"],
         icon: <MdOutlineSettingsInputComponent />,
         onClick: () => changePage("settings", {}, true, unsavedChanges),
       },
@@ -117,10 +117,10 @@ const SidebarComponent: React.FC = () => {
           <div className="flex items-center gap-2">
             <img
               src={`${public_path}logo.svg`}
-              alt="Elysia"
+              alt="ellyXeum"
               className="w-5 h-5 stext-primary"
             />
-            <p className="text-sm font-bold text-primary">Elysia</p>
+            <p className="text-sm font-bold text-primary">ellyXeum</p>
           </div>
           <div className="flex items-center justify-center gap-1">
             {socketOnline ? (
@@ -182,7 +182,7 @@ const SidebarComponent: React.FC = () => {
         {(currentPage === "eval" ||
           currentPage === "feedback" ||
           currentPage === "display") && <EvalSubMenu />}
-        {(currentPage === "settings" || currentPage === "elysia") && (
+        {(currentPage === "settings" || currentPage === "ellyxeum") && (
           <SettingsSubMenu />
         )}
       </SidebarContent>
@@ -191,7 +191,7 @@ const SidebarComponent: React.FC = () => {
           <SidebarMenuItem>
             <SidebarMenuButton
               className="w-full justify-start items-center"
-              onClick={() => openNewTab("https://weaviate.github.io/elysia/")}
+              onClick={() => openNewTab("https://weaviate.github.io/ellyxeum/")}
             >
               <CgFileDocument />
               <span>Documentation</span>
@@ -200,7 +200,7 @@ const SidebarComponent: React.FC = () => {
           <SidebarMenuItem>
             <SidebarMenuButton
               className="w-full justify-start items-center"
-              onClick={() => openNewTab("https://github.com/weaviate/elysia")}
+              onClick={() => openNewTab("https://github.com/weaviate/ellyxeum")}
             >
               <FaGithub />
               <span>Github</span>

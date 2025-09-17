@@ -36,9 +36,12 @@ const DataSubMenu: React.FC = () => {
             <MdOutlineSpaceDashboard />
             <p>Dashboard</p>
           </SidebarMenuButton>
-          <SidebarMenuButton variant="default">
+          <SidebarMenuButton 
+            variant="default"
+            onClick={() => changePage("data", { import: true }, true)}
+          >
             <TbPackageImport />
-            <p>Import Data (Coming Soon)</p>
+            <p>Import Data</p>
           </SidebarMenuButton>
         </SidebarMenuItem>
       </SidebarGroupContent>

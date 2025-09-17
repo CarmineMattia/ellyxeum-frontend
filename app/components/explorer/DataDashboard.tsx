@@ -23,6 +23,7 @@ import DataKPI from "./components/DataKPI";
 import { IoTrash, IoWarningOutline } from "react-icons/io5";
 import { LuDatabase } from "react-icons/lu";
 import { RiFilePaperLine } from "react-icons/ri";
+import FileUpload from "../FileUpload";
 import {
   FaSortAlphaDown,
   FaSortAlphaUp,
@@ -36,6 +37,7 @@ import { ProcessingContext } from "../contexts/ProcessingContext";
 import { deleteAllCollectionMetadata } from "@/app/api/deleteAllCollectionMetadata";
 import DeleteButton from "../navigation/DeleteButton";
 import { motion } from "framer-motion";
+import { useSearchParams } from "next/navigation";
 
 const Dashboard: React.FC = () => {
   const {
@@ -48,6 +50,9 @@ const Dashboard: React.FC = () => {
   const { currentToasts, showErrorToast } = useContext(ToastContext);
   const { triggerAnalysis } = useContext(ProcessingContext);
   const { changePage } = useContext(RouterContext);
+  
+  const searchParams = useSearchParams();
+  const showImport = searchParams.get('import') === 'true';
 
   const [loading, setLoading] = useState(true);
 
@@ -182,6 +187,35 @@ const Dashboard: React.FC = () => {
             </div>
           )}
         </div>
+
+        {/* Import Section */}
+        {showImport && (
+          <div className="w-full mb-6">
+            <div className="border border-border/50 rounded-lg p-4">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-semibold text-primary">Import Data</h3>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => changePage("data", {}, true)}
+                >
+                  Back to Dashboard
+                </Button>
+              </div>
+              <FileUpload
+                onUploadComplete={(jobId) => {
+                  console.log("Upload completed with job ID:", jobId);
+                  // Refresh collections after successful upload
+                  fetchCollections();
+                }}
+                onUploadError={(error) => {
+                  console.error("Upload error:", error);
+                  // You could show a toast notification here
+                }}
+              />
+            </div>
+          </div>
+        )}
 
         <div className="flex flex-col gap-3 w-full flex-1 min-h-0 mb-16 overflow-y-auto">
           {loading ? (
@@ -344,8 +378,8 @@ const Dashboard: React.FC = () => {
                       }}
                       className="text-warning text-sm"
                     >
-                      You currently have no data sources analyzed by Elysia. To
-                      use Elysia please analyze a data source from the list
+                      You currently have no data sources analyzed by ellyXeum. To
+                      use ellyXeum please analyze a data source from the list
                       below. If no collections are available, please verify if
                       your Weaviate instance contains any collections.
                     </motion.p>
