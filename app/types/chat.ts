@@ -31,7 +31,8 @@ export type Message = {
     | "warning"
     | "tree_update"
     | "training_update"
-    | "suggestion";
+    | "suggestion"
+    | "import_progress";
   conversation_id: string;
   id: string;
   user_id: string;
@@ -46,7 +47,8 @@ export type Message = {
     | SuggestionPayload
     | UserPromptPayload
     | SelfHealingErrorPayload
-    | MergedSelfHealingErrorPayload;
+    | MergedSelfHealingErrorPayload
+    | ImportProgressPayload;
 };
 
 export type SelfHealingErrorPayload = {
@@ -163,6 +165,14 @@ export type ErrorPayload = {
 
 export type TextPayload = {
   text: string;
+};
+
+export type ImportProgressPayload = {
+  job_id: string;
+  status: "pending" | "processing" | "completed" | "failed";
+  progress: number;
+  message?: string;
+  error?: string;
 };
 
 export type Query = {

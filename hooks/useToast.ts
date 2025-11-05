@@ -6,7 +6,9 @@ import * as React from "react";
 import type { ToastActionElement, ToastProps } from "@/components/ui/toast";
 
 const TOAST_LIMIT = 1000;
-const TOAST_REMOVE_DELAY = 1000000;
+const TOAST_REMOVE_DELAY = 5000; // 5 seconds default
+const ERROR_TOAST_DURATION = 8000; // 8 seconds for error toasts
+const SUCCESS_TOAST_DURATION = 3000; // 3 seconds for success toasts
 
 export type ToasterToast = ToastProps & {
   id: string;
@@ -14,6 +16,7 @@ export type ToasterToast = ToastProps & {
   description?: React.ReactNode;
   action?: ToastActionElement;
   progress?: number;
+  duration?: number; // Custom duration per toast
 };
 
 const actionTypes = {
@@ -56,7 +59,7 @@ interface State {
 
 const toastTimeouts = new Map<string, ReturnType<typeof setTimeout>>();
 
-const addToRemoveQueue = (toastId: string) => {
+const addToRemoveQueue = (toastId: string, delay?: number) => {
   if (toastTimeouts.has(toastId)) {
     return;
   }
@@ -67,7 +70,7 @@ const addToRemoveQueue = (toastId: string) => {
       type: "REMOVE_TOAST",
       toastId: toastId,
     });
-  }, TOAST_REMOVE_DELAY);
+  }, delay ?? TOAST_REMOVE_DELAY);
 
   toastTimeouts.set(toastId, timeout);
 };
@@ -140,7 +143,7 @@ function dispatch(action: Action) {
 
 type Toast = Omit<ToasterToast, "id">;
 
-function toast({ ...props }: Toast) {
+function toast({ duration, ...props }: Toast & { duration?: number }) {
   const id = genId();
 
   const update = (props: ToasterToast) =>
@@ -150,17 +153,37 @@ function toast({ ...props }: Toast) {
     });
   const dismiss = () => dispatch({ type: "DISMISS_TOAST", toastId: id });
 
+  // Determine duration based on variant if not explicitly provided
+  let toastDuration = duration;
+  if (!toastDuration) {
+    if (props.variant === "destructive") {
+      toastDuration = ERROR_TOAST_DURATION;
+    } else if (props.variant === "default" && !props.progress) {
+      toastDuration = SUCCESS_TOAST_DURATION;
+    } else {
+      toastDuration = TOAST_REMOVE_DELAY; // Keep long duration for progress toasts
+    }
+  }
+
   dispatch({
     type: "ADD_TOAST",
     toast: {
       ...props,
       id,
+      duration: toastDuration,
       open: true,
       onOpenChange: (open) => {
         if (!open) dismiss();
       },
     },
   });
+
+  // Auto-dismiss after duration (unless it's a progress toast with very long duration)
+  if (toastDuration && toastDuration < 100000) {
+    setTimeout(() => {
+      dispatch({ type: "DISMISS_TOAST", toastId: id });
+    }, toastDuration);
+  }
 
   return {
     id: id,

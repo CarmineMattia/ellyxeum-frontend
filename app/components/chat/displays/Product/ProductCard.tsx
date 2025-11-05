@@ -172,11 +172,11 @@ const ProductCard: React.FC<ProductCardProps> = ({
                   {/* Show only 1 star + rating number on mobile, full stars on larger screens */}
                   <span className="text-xs sm:hidden text-alt_color_b">★</span>
                   <span className="hidden sm:flex">
-                    {renderStars(product.rating)}
+                    {renderStars(typeof product.rating === 'number' ? product.rating : Number(product.rating || 0))}
                   </span>
                 </div>
                 <span className="text-xs text-secondary/70 ml-1">
-                  {product.rating.toFixed(1)}
+                  {typeof product.rating === 'number' ? product.rating.toFixed(1) : Number(product.rating || 0).toFixed(1)}
                 </span>
               </motion.div>
             )}

@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useEffect, useState } from "react";
-import { Message } from "@/app/types/chat";
+import { Message, ImportProgressPayload } from "@/app/types/chat";
 import { getWebsocketHost } from "../host";
 import { useContext, useRef } from "react";
 import { ConversationContext } from "./ConversationContext";
@@ -17,12 +17,19 @@ export const SocketContext = createContext<{
     route?: string,
     mimick?: boolean
   ) => Promise<boolean>;
+  onImportProgress?: (payload: ImportProgressPayload) => void;
 }>({
   socketOnline: false,
   sendQuery: async () => false,
 });
 
-export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
+export const SocketProvider = ({
+  children,
+  onImportProgress
+}: {
+  children: React.ReactNode;
+  onImportProgress?: (payload: ImportProgressPayload) => void;
+}) => {
   const {
     setConversationStatus,
     setAllConversationStatuses,
@@ -79,6 +86,13 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
     localSocket.onmessage = (event) => {
       try {
         const message: Message = JSON.parse(event.data);
+
+        // Handle import progress messages
+        if (message.type === "import_progress" && onImportProgress) {
+          onImportProgress(message.payload as ImportProgressPayload);
+          return;
+        }
+
         handleWebsocketMessage(message);
       } catch (error) {
         if (process.env.NODE_ENV === "development") {
@@ -145,7 +159,7 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   return (
-    <SocketContext.Provider value={{ socketOnline, sendQuery }}>
+    <SocketContext.Provider value={{ socketOnline, sendQuery, onImportProgress }}>
       {children}
     </SocketContext.Provider>
   );

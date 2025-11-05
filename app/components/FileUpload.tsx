@@ -1,14 +1,17 @@
 "use client";
 
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useState, useRef, useEffect } from "react";
 import { useDropzone } from "react-dropzone";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { TbPackageImport, TbX, TbCheck, TbAlertCircle } from "react-icons/tb";
 import { host } from "./host";
+import { storeJobMetadata } from "../api/getImportHistory";
 
 interface FileUploadProps {
   onUploadComplete?: (jobId: string) => void;
@@ -21,6 +24,17 @@ interface UploadFile {
   status: "pending" | "uploading" | "success" | "error";
   progress: number;
   error?: string;
+}
+
+interface JobStatus {
+  job_id: string;
+  status: "pending" | "processing" | "completed" | "failed";
+  progress: number;
+  message?: string;
+  error?: string;
+  created_at: string;
+  updated_at: string;
+  collection_name?: string; // Store locally
 }
 
 const ACCEPTED_FILE_TYPES = {
@@ -39,6 +53,72 @@ export default function FileUpload({ onUploadComplete, onUploadError }: FileUplo
   const [files, setFiles] = useState<UploadFile[]>([]);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadJobId, setUploadJobId] = useState<string | null>(null);
+  const [jobStatus, setJobStatus] = useState<JobStatus | null>(null);
+  const [vectorizer, setVectorizer] = useState<string>("");
+  const [collectionName, setCollectionName] = useState<string>("");
+  const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  const pollJobStatus = async (jobId: string) => {
+    try {
+      const response = await fetch(`${host}/import/status/${jobId}`);
+      if (!response.ok) {
+        throw new Error(`Status check failed: ${response.statusText}`);
+      }
+
+      const backendStatus = await response.json();
+
+      // Convert backend progress (0-1) to percentage (0-100)
+      const progressPercent = Math.round((backendStatus.progress || 0) * 100);
+
+      // Merge with local job status (preserving collection_name)
+      const updatedStatus: JobStatus = {
+        ...backendStatus,
+        progress: progressPercent,
+        collection_name: jobStatus?.collection_name, // Preserve local collection name
+      };
+
+      setJobStatus(updatedStatus);
+      console.log("📊 Job status updated:", updatedStatus);
+
+      // Stop polling if job is complete or failed
+      if (updatedStatus.status === "completed" || updatedStatus.status === "failed") {
+        stopPolling();
+        if (updatedStatus.status === "completed") {
+          onUploadComplete?.(jobId);
+        } else if (updatedStatus.status === "failed") {
+          onUploadError?.(updatedStatus.error || "Job processing failed");
+        }
+      }
+    } catch (error) {
+      console.error("❌ Job status polling failed:", error);
+      stopPolling();
+      onUploadError?.(error instanceof Error ? error.message : "Status check failed");
+    }
+  };
+
+  const startPolling = (jobId: string) => {
+    // Poll immediately
+    pollJobStatus(jobId);
+
+    // Then poll every 2 seconds
+    pollingIntervalRef.current = setInterval(() => {
+      pollJobStatus(jobId);
+    }, 2000);
+  };
+
+  const stopPolling = () => {
+    if (pollingIntervalRef.current) {
+      clearInterval(pollingIntervalRef.current);
+      pollingIntervalRef.current = null;
+    }
+  };
+
+  // Cleanup polling on unmount
+  useEffect(() => {
+    return () => {
+      stopPolling();
+    };
+  }, []);
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
     const newFiles: UploadFile[] = acceptedFiles.map((file) => ({
@@ -79,28 +159,63 @@ export default function FileUpload({ onUploadComplete, onUploadError }: FileUplo
       formData.append("files", fileObj.file);
     });
 
+    // Optional vectorizer field (e.g., BYOV, text2vec_openai, text2vec_huggingface, text2vec_cohere, text2vec_jinaai)
+    if (vectorizer && vectorizer !== "default") {
+      formData.append("vectorizer", vectorizer);
+    }
+    if (collectionName.trim()) {
+      formData.append("collection_name", collectionName.trim());
+    }
+
+    console.log("🚀 Starting file upload with data:", {
+      filesCount: files.length,
+      vectorizer: vectorizer || "default",
+      collectionName: collectionName.trim() || "auto-generated"
+    });
+
     try {
-      console.log("🚀 Starting file upload...");
-      
       const response = await fetch(`${host}/import/upload`, {
         method: "POST",
         body: formData,
       });
 
       if (!response.ok) {
-        throw new Error(`Upload failed: ${response.statusText}`);
+        const errorText = await response.text();
+        console.error("❌ Upload failed:", response.status, response.statusText, errorText);
+        throw new Error(`Upload failed: ${response.statusText} - ${errorText}`);
       }
 
       const result = await response.json();
       console.log("✅ Upload successful:", result);
-      
-      setUploadJobId(result.job_id);
-      onUploadComplete?.(result.job_id);
 
-      // Update file statuses
+      setUploadJobId(result.job_id);
+
+      // Update file statuses to show upload complete
       setFiles((prev) =>
         prev.map((f) => ({ ...f, status: "success" as const, progress: 100 }))
       );
+
+      // Store job metadata locally (including collection name)
+      const metadata = {
+        collection_name: collectionName.trim() || undefined,
+        vectorizer: vectorizer || "default",
+        uploaded_at: new Date().toISOString(),
+        file_count: files.length,
+      };
+      storeJobMetadata(result.job_id, metadata);
+
+      // Initialize job status with collection name
+      setJobStatus({
+        job_id: result.job_id,
+        status: "processing",
+        progress: 0,
+        collection_name: collectionName.trim() || undefined,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      });
+
+      // Start polling for job status
+      startPolling(result.job_id);
 
     } catch (error) {
       console.error("❌ Upload failed:", error);
@@ -200,6 +315,40 @@ export default function FileUpload({ onUploadComplete, onUploadError }: FileUplo
                 Clear All
               </Button>
             </div>
+
+            {/* Vectorizer Selection */}
+            <div className="grid grid-cols-1 gap-2">
+              {/* Collection Name */}
+              <Label className="text-sm">Collection Name (optional)</Label>
+              <input
+                type="text"
+                className="border rounded px-3 py-2 bg-background text-primary"
+                placeholder="Auto-name if left blank"
+                value={collectionName}
+                onChange={(e) => setCollectionName(e.target.value)}
+                disabled={isUploading}
+              />
+
+              <Label className="text-sm">Vectorizer (optional)</Label>
+              <Select
+                value={vectorizer || undefined}
+                onValueChange={(val) => setVectorizer(val)}
+                disabled={isUploading}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Use server default (text2vec-transformers)" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="default">Use server default (text2vec-transformers)</SelectItem>
+                  <SelectItem value="BYOV">BYOV (no vectorization)</SelectItem>
+                  <SelectItem value="text2vec_openai">text2vec_openai</SelectItem>
+                  <SelectItem value="text2vec_huggingface">text2vec_huggingface</SelectItem>
+                  <SelectItem value="text2vec_cohere">text2vec_cohere</SelectItem>
+                  <SelectItem value="text2vec_jinaai">text2vec_jinaai</SelectItem>
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-secondary">If unsure, leave default for local transformers. Choose BYOV to upload pre-computed vectors.</p>
+            </div>
             
             {files.map((fileObj) => (
               <div key={fileObj.id} className="flex items-center space-x-3 p-3 border rounded-lg">
@@ -255,12 +404,37 @@ export default function FileUpload({ onUploadComplete, onUploadError }: FileUplo
 
       {/* Upload Status */}
       {uploadJobId && (
-        <Alert>
-          <TbCheck className="h-4 w-4" />
-          <AlertDescription>
-            Upload completed! Job ID: {uploadJobId}. Files are being processed in the background.
-          </AlertDescription>
-        </Alert>
+        <Card className="p-4">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h4 className="font-medium">Processing Status</h4>
+              <Badge className={jobStatus?.status === "completed" ? "bg-green-500" : jobStatus?.status === "failed" ? "bg-red-500" : "bg-blue-500"}>
+                {jobStatus?.status || "Processing"}
+              </Badge>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex justify-between text-sm">
+                <span>Job ID: {uploadJobId}</span>
+                <span>{jobStatus?.progress || 0}%</span>
+              </div>
+              <Progress value={jobStatus?.progress || 0} className="w-full" />
+            </div>
+
+            {jobStatus?.message && (
+              <p className="text-sm text-muted-foreground">{jobStatus.message}</p>
+            )}
+
+            {jobStatus?.error && (
+              <Alert variant="destructive">
+                <TbAlertCircle className="h-4 w-4" />
+                <AlertDescription className="text-sm">
+                  {jobStatus.error}
+                </AlertDescription>
+              </Alert>
+            )}
+          </div>
+        </Card>
       )}
     </div>
   );

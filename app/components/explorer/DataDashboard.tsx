@@ -24,6 +24,7 @@ import { IoTrash, IoWarningOutline } from "react-icons/io5";
 import { LuDatabase } from "react-icons/lu";
 import { RiFilePaperLine } from "react-icons/ri";
 import FileUpload from "../FileUpload";
+import ImportHistory from "./components/ImportHistory";
 import {
   FaSortAlphaDown,
   FaSortAlphaUp,
@@ -140,7 +141,7 @@ const Dashboard: React.FC = () => {
   };
 
   return (
-    <div className="flex w-full flex-col gap-2 min-h-0 items-center justify-start h-full fade-in">
+    <div className="flex w-full flex-col gap-2 items-center justify-start fade-in max-h-screen overflow-y-auto">
       {/* Title */}
       <div className="flex mb-2 w-full justify-start">
         <p className="text-lg text-primary">Data Dashboard</p>
@@ -205,14 +206,28 @@ const Dashboard: React.FC = () => {
               <FileUpload
                 onUploadComplete={(jobId) => {
                   console.log("Upload completed with job ID:", jobId);
-                  // Refresh collections after successful upload
-                  fetchCollections();
+                  // Wait a bit for backend processing, then refresh collections
+                  console.log("Waiting 3 seconds for backend processing...");
+                  setTimeout(() => {
+                    console.log("Refreshing collections after upload...");
+                    console.log("Current user ID:", id);
+                    console.log("Current collections before refresh:", collections);
+                    fetchCollections();
+                    console.log("Collections refresh triggered");
+                  }, 3000);
                 }}
                 onUploadError={(error) => {
                   console.error("Upload error:", error);
                   // You could show a toast notification here
                 }}
               />
+
+              <div className="mt-6">
+                <ImportHistory
+                  refreshTrigger={Date.now()} // Simple trigger to refresh when needed
+                  onRefresh={() => fetchCollections()}
+                />
+              </div>
             </div>
           </div>
         )}

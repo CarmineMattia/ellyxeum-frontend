@@ -1,0 +1,243 @@
+# ellyXeum Frontend Setup and Improvement Roadmap
+
+This comprehensive document outlines the setup instructions, cloning guide, and detailed enhancement roadmap specifically for the **ellyXeum frontend** (a fork and rebrand of the ellyXeum frontend). It focuses on building an extensible, user-friendly, accessible, and production-quality UI supporting AI-agent workflows.
+
+---
+
+## 1. Cloning and Initial Setup Instructions ✅ COMPLETED
+
+### Cloning the Repository ✅ COMPLETED
+
+- **Cloned the ellyXeum frontend repository:**
+```
+git clone https://github.com/weaviate/elysia-frontend.git ellyxeum-frontend
+cd ellyxeum-frontend
+```
+
+### Installing Dependencies ✅ COMPLETED
+
+- **Installed all required packages:**
+```
+npm install
+```
+
+### Running the Development Server ✅ COMPLETED
+
+- **Frontend development server running:**
+```
+npm run dev
+```
+
+- **Frontend accessible at:** `http://localhost:3000`
+- **Backend integration:** Connected to ellyXeum backend at `http://localhost:8000`
+
+---
+
+## 2. Project Renaming and Branding ✅ COMPLETED
+
+- **Replaced all occurrences of `Elysia` with `ellyXeum` branding:**
+  - ✅ Source code: component names, CSS class names, React contexts/state
+  - ✅ User-facing text: titles, modals, messages, error prompts
+  - ✅ Package.json: project name updated to "ellyxeum"
+  - ✅ README.md: comprehensive rebranding with Italian translation
+  - ✅ Navigation components: updated routing and links
+  - ✅ Page components: ElysiaPage.tsx → EllyxeumPage.tsx
+
+- **Updated branding assets:**
+  - ✅ Project metadata and titles
+  - ✅ Navigation and routing references
+  - ✅ Documentation and help text
+
+---
+
+## 3. Critical Data Import Feature 🔄 HIGH PRIORITY
+
+### Data Import Functionality
+
+- **Current Issue Identified:** The "Import Data" feature is marked as "Coming Soon" and not functional
+- **Problem:** Users cannot import data directly through the ellyXeum frontend interface
+- **Current Workflow:** Users must manually add data to Weaviate console, then analyze in ellyXeum
+
+### Required Implementation
+
+#### Phase 1: File Upload Component 🔄 IN PROGRESS
+- **File Upload Interface:**
+  - Support multiple file formats (PDF, TXT, DOCX, CSV, JSON, MD)
+  - Drag-and-drop file upload component using react-dropzone
+  - Batch file processing with progress indicators
+  - File validation and error handling (size limits, type validation)
+  - Real-time upload progress tracking
+
+#### Phase 2: Import Management Dashboard 🔄 PENDING
+- **Import Management:**
+  - Import history and status tracking table
+  - Data source management interface
+  - Re-import and update capabilities
+  - Data source deletion and cleanup
+  - Import statistics and analytics
+
+#### Phase 3: Import Wizard 🔄 PENDING
+- **User Experience:**
+  - Step-by-step import wizard (5 steps)
+  - Real-time import progress with WebSocket updates
+  - Success/failure notifications with detailed messages
+  - Data preview before import
+  - Configuration options (chunk size, metadata settings)
+
+#### Phase 4: API Integration 🔄 PENDING
+- **Backend Integration:**
+  - `POST /api/import/upload` - File upload endpoint
+  - `GET /api/import/status/{id}` - Import status tracking
+  - `GET /api/import/history` - Import history retrieval
+  - `DELETE /api/import/source/{id}` - Data source deletion
+  - WebSocket connection for real-time updates
+
+#### Technical Requirements:
+- **File Size Limits**: 100MB per file, 50 files per batch
+- **Supported Formats**: PDF, DOCX, TXT, CSV, JSON, MD
+- **Progress Tracking**: Real-time updates via WebSocket
+- **Error Handling**: Comprehensive validation and user feedback
+- **Performance**: Handle large files without blocking UI
+
+---
+
+## 4. UI/UX Enhancements
+
+### Leverage ShadCN UI
+
+- The current ellyXeum frontend already uses [shadcn/ui](https://ui.shadcn.com/dashboard) as a base.
+- Use the **shadcn/ui dashboard examples and components** as inspiration to further:
+  - Enhance dashboard layouts.
+  - Improve data visualization with cards, charts, stats.
+  - Incorporate consistent UI patterns and accessibility features.
+- Customize and extend these components to fit ellyXeum’s branding and workflows, ensuring:
+  - Responsive design.
+  - Theme consistency.
+  - High usability.
+
+### Theming System
+
+- Implement a flexible theming architecture to support multiple visual themes:
+  - Initial themes to include: Dark, Retro, Cyberpunk.
+  - Use CSS variables or TailwindCSS JIT mode for dynamic switching.
+  - Persist theme preference in localStorage or user profiles.
+  - Provide a settings panel to select and preview themes.
+  - Animate theme transitions smoothly.
+
+### Accessibility and Internationalization
+
+- Integrate the `react-i18next` framework for multi-language support.
+- Fully translate all UI strings into Italian (with room for other languages).
+- Implement a language selector UI component.
+- Ensure UI components comply with WCAG 2.1 accessibility guidelines:
+  - Keyboard navigation.
+  - Proper ARIA attributes.
+  - Sufficient color contrast in all themes.
+
+### Voice Interaction
+
+- Integrate Web Speech API or third-party JS libraries for:
+  - Speech-to-text input for voice commands and query entry.
+  - Text-to-speech output reading agent responses and instructions.
+- Add voice interaction UI controls with clear user feedback.
+- Provide fallback for browsers/platforms where the API is not supported.
+
+### Responsive and Mobile-Friendly Design
+
+- Utilize mobile-first CSS techniques and media queries.
+- Optimize layout and interactive elements for touch devices.
+- Test extensively on various devices and screen sizes.
+- Optimize asset loading for lower bandwidth/mobile networks.
+
+### Role-Based UI Customization
+
+- Implement conditional rendering of UI elements based on authenticated user roles.
+- Support role switches that change UI complexity and available features.
+- Hide admin or advanced options from regular users or guests.
+
+### Onboarding and Help
+
+- Design step-by-step guided onboarding modals/tutorials for new users.
+- Add tooltips and inline help text for complex or critical UI elements.
+- Use spinners and progress indicators for long or async tasks.
+- Provide meaningful error messages with guided fixes or retry options.
+
+---
+
+## 4. Developer Experience & Code Quality
+
+### Code Organization and Modularity
+
+- Isolate themes, localization, and voice logic into distinct React contexts/hooks.
+- Promote reusable and well-documented components.
+- Clean and consistent coding style (consider TypeScript for type safety).
+- Add inline documentation and JSDoc comments for public APIs/components.
+
+### Testing
+
+- Write comprehensive unit tests for:
+  - Theme switching and persistence.
+  - Language switching and translations.
+  - Voice interaction components.
+  - Responsive UI behaviors.
+- Implement integration and end-to-end tests using Cypress or Playwright.
+- Integrate accessibility testing via axe-core or Lighthouse.
+
+### Tooling and Automation
+
+- Setup ESLint and Prettier with strict shared configs and pre-commit Git hooks.
+- Use Storybook or similar tools to build a living styleguide of UI components.
+- Configure CI pipelines for linting, testing, and automated builds.
+
+---
+
+## 5. Documentation
+
+- Update README with:
+  - Setup, build, and run instructions tailored for the ellyXeum fork.
+  - Theming customization guide and adding new themes.
+  - Voice interaction capabilities and how to extend.
+  - Internationalization process and contributor instructions for new languages.
+- Provide architecture overview diagrams illustrating:
+  - Component hierarchy.
+  - State and context management for themes, voice, and localization.
+- Document troubleshooting tips and FAQs.
+
+---
+
+## 6. Frontend Status Summary
+
+### ✅ COMPLETED (Ready for Development)
+- **Setup and Cloning**: Repository cloned, dependencies installed
+- **Project Renaming**: All instances renamed from Elysia to ellyXeum
+- **Development Server**: Frontend running and connected to backend
+- **Basic Functionality**: Navigation, settings, and data dashboard working
+
+### 🔄 HIGH PRIORITY (Critical Missing Features)
+- **Data Import Feature**: Complete implementation of file upload and processing (4 phases planned)
+- **UI Branding**: ✅ COMPLETED - All "Elysia" references updated to "ellyXeum"
+- **Data Management**: Import history, source management, and cleanup (Phase 2)
+
+### 🔄 PENDING (Future Development)
+- **UI/UX Enhancements**: Theming, accessibility, voice interaction
+- **Developer Experience**: Testing, documentation, tooling
+- **Advanced Features**: Role-based UI, onboarding, mobile optimization
+
+### 🎯 IMMEDIATE NEXT STEPS
+1. **🔄 Data Import Implementation**: Build file upload and processing pipeline (4 phases)
+2. **✅ UI Branding Cleanup**: COMPLETED - All "Elysia" references updated
+3. **🔄 Backend Integration**: Implement data import API endpoints (Phase 1)
+4. **🔄 File Processing**: Add text extraction and vectorization (Phase 2)
+
+---
+
+## 7. References
+
+- [ellyXeum Frontend GitHub Repository](https://github.com/weaviate/ellyXeum-frontend)
+- [ShadCN UI Dashboard Examples](https://ui.shadcn.com/dashboard)
+- [React i18next Internationalization Library](https://react.i18next.com/)
+- [Web Speech API Documentation (MDN)](https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API)
+- [TailwindCSS Dark Mode and Theming](https://tailwindcss.com/docs/dark-mode)
+- [WCAG Accessibility Guidelines](https://www.w3.org/WAI/standards-guidelines/wcag/)
+- [Storybook Component Explorer](https://storybook.js.org/)
+
