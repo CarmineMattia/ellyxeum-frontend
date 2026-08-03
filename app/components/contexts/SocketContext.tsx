@@ -2,7 +2,7 @@
 
 import { createContext, useEffect, useState } from "react";
 import { Message, ImportProgressPayload } from "@/app/types/chat";
-import { getWebsocketHost } from "../host";
+import { getWebsocketHost, getBaseHost } from "../host";
 import { useContext, useRef } from "react";
 import { ConversationContext } from "./ConversationContext";
 import { ToastContext } from "./ToastContext";
@@ -15,7 +15,8 @@ export const SocketContext = createContext<{
     conversation_id: string,
     query_id: string,
     route?: string,
-    mimick?: boolean
+    mimick?: boolean,
+    files?: File[]
   ) => Promise<boolean>;
   onImportProgress?: (payload: ImportProgressPayload) => void;
 }>({
@@ -132,10 +133,48 @@ export const SocketProvider = ({
     conversation_id: string,
     query_id: string,
     route: string = "",
-    mimick: boolean = false
+    mimick: boolean = false,
+    files?: File[]
   ) => {
     setConversationStatus("Thinking...", conversation_id);
     const enabled_collections = getAllEnabledCollections();
+
+    let fileMetadata: any[] = [];
+
+    // If files are attached, upload them first via HTTP
+    if (files && files.length > 0) {
+      setConversationStatus("Uploading files...", conversation_id);
+
+      try {
+        const formData = new FormData();
+        files.forEach((file) => {
+          formData.append("files", file);
+        });
+        formData.append("user_id", user_id);
+
+        const baseHost = getBaseHost();
+        const response = await fetch(`${baseHost}import/chat-upload`, {
+          method: "POST",
+          body: formData,
+        });
+
+        if (!response.ok) {
+          throw new Error("File upload failed");
+        }
+
+        const result = await response.json();
+        fileMetadata = result.files || [];
+
+        if (process.env.NODE_ENV === "development") {
+          console.log("Files uploaded:", fileMetadata);
+        }
+      } catch (error) {
+        console.error("Error uploading files:", error);
+        showErrorToast("Failed to upload files");
+        setConversationStatus("", conversation_id);
+        return Promise.resolve(false);
+      }
+    }
 
     if (process.env.NODE_ENV === "development") {
       console.log(
@@ -152,6 +191,7 @@ export const SocketProvider = ({
         collection_names: enabled_collections,
         route,
         mimick,
+        attached_files: fileMetadata.length > 0 ? fileMetadata : undefined,
       })
     );
 

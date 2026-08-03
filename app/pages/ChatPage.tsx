@@ -93,9 +93,10 @@ export default function ChatPage() {
   const handleSendQuery = async (
     query: string,
     route: string = "",
-    mimick: boolean = false
+    mimick: boolean = false,
+    files?: File[]
   ) => {
-    if (query.trim() === "" || currentStatus !== "") return;
+    if ((query.trim() === "" && !files) || currentStatus !== "") return;
     const trimmedQuery = query.trim();
     const query_id = uuidv4();
 
@@ -106,17 +107,27 @@ export default function ChatPage() {
     if (_conversation === null || _conversation === undefined) {
       return;
     } else {
+      // Build query text with file mention if files are attached
+      let finalQuery = trimmedQuery;
+      if (files && files.length > 0) {
+        const fileNames = files.map(f => f.name).join(", ");
+        finalQuery = trimmedQuery
+          ? `${trimmedQuery} [Files: ${fileNames}]`
+          : `Upload these files: ${fileNames}`;
+      }
+
       sendQuery(
         id || "",
-        trimmedQuery,
+        finalQuery,
         _conversation.id,
         query_id,
         route,
-        mimick
+        mimick,
+        files
       );
-      changeBaseToQuery(_conversation.id, trimmedQuery);
+      changeBaseToQuery(_conversation.id, finalQuery);
       addTreeToConversation(_conversation.id);
-      addQueryToConversation(_conversation.id, trimmedQuery, query_id);
+      addQueryToConversation(_conversation.id, finalQuery, query_id);
     }
   };
 
